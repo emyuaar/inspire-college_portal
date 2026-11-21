@@ -155,6 +155,8 @@ class PartnerLearnerController extends Controller
             $dValue = (string) ($assignment->discount_value ?? '0');
             if ($assignment->discount_type == 'percentage') {
                 $course->discount_label = rtrim(rtrim($dValue, '0'), '.') . '% off';
+            } elseif ($assignment->discount_type == 'price') {
+                $course->discount_label = 'Partner price';
             } else {
                 $course->discount_label = $quote['partner_discount_amount_minor'] > 0 ? '£' . $dValue . ' off' : '';
             }

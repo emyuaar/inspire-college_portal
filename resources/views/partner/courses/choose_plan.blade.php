@@ -26,6 +26,8 @@
                         <span class="mt-1 block text-sm font-black text-emerald-800">
                             @if($quote['partner_discount_type'] === 'percentage')
                                 {{ rtrim(rtrim($quote['partner_discount_value'], '0'), '.') }}%
+                            @elseif($quote['partner_discount_type'] === 'price')
+                                Partner price
                             @else
                                 Fixed amount
                             @endif

@@ -17,8 +17,31 @@ class PartnerCoursePricingService
         $discountType = $assignment->discount_type ?: 'percentage';
         $discountValue = (string) ($assignment->discount_value ?? '0');
 
-        if (!in_array($discountType, ['percentage', 'fixed'], true)) {
+        if (!in_array($discountType, ['percentage', 'fixed', 'price'], true)) {
             throw new DomainException('The partner discount type is invalid.');
+        }
+
+        if ($discountType === 'price') {
+            // A fixed partner price agreed with ICOL (by level or per course): the partner pays exactly this. The
+            // "discount" shown is the saving against the website fee (none when the partner price is higher).
+            $priceMinor = $this->toMinorUnits($discountValue);
+            if ($priceMinor <= 0) {
+                throw new DomainException('The partner price must be more than zero.');
+            }
+
+            return [
+                'partner_id' => $partnerId,
+                'course_id' => (int) $course->id,
+                'partner_course_assignment_id' => (int) $assignment->id,
+                'original_fee_minor' => $originalMinor,
+                'original_course_fee' => $this->fromMinorUnits($originalMinor),
+                'partner_discount_type' => 'price',
+                'partner_discount_value' => $this->normaliseDecimal($discountValue),
+                'partner_discount_amount_minor' => max(0, $originalMinor - $priceMinor),
+                'partner_discount_amount' => $this->fromMinorUnits(max(0, $originalMinor - $priceMinor)),
+                'final_fee_minor' => $priceMinor,
+                'final_course_fee' => $this->fromMinorUnits($priceMinor),
+            ];
         }
 
         if ($discountType === 'percentage') {
