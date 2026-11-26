@@ -163,7 +163,7 @@
                         @php
                             $today = now()->startOfDay();
                             $badgeClass = 'bg-slate-100 text-slate-600';
-                            $statusText = ucfirst($inst->status);
+                            $statusText = \App\Support\PaymentLabel::status($inst->status);
                             $dotClass = 'bg-slate-400';
 
                             if ($inst->status === 'paid') {
@@ -172,7 +172,7 @@
                                 $dotClass = 'bg-emerald-600';
                             } elseif ($inst->status === 'awaiting_approval') {
                                 $badgeClass = 'bg-purple-50 text-purple-700 ring-1 ring-inset ring-purple-600/20';
-                                $statusText = 'Awaiting Approval';
+                                $statusText = 'Proof sent, awaiting approval';
                                 $dotClass = 'bg-purple-600';
                             } elseif ($inst->status === 'rejected') {
                                 $badgeClass = 'bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-600/20';
@@ -189,18 +189,14 @@
                                     $dotClass = 'bg-amber-600';
                                 } else {
                                     $badgeClass = 'bg-slate-50 text-slate-600 ring-1 ring-inset ring-slate-600/10';
-                                    $statusText = 'Pending';
+                                    $statusText = 'Not paid yet';
                                     $dotClass = 'bg-slate-400';
                                 }
                             }
                         @endphp
                         <tr class="hover:bg-slate-50/80 transition-all group">
                             <td class="px-8 py-5 text-center">
-                                @if($inst->installment_no == 0)
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-black bg-indigo-50 text-indigo-700 uppercase tracking-widest">Deposit</span>
-                                @else
-                                    <span class="text-xs font-black text-slate-400 group-hover:text-slate-900 transition-colors">#{{ $inst->installment_no }}</span>
-                                @endif
+                                <span class="text-xs font-bold text-slate-600">{{ \App\Support\PaymentLabel::name($inst) }}</span>
                             </td>
                             <td class="px-8 py-5">
                                 <div class="flex flex-col">
@@ -301,7 +297,7 @@
                                         <div class="font-black text-slate-900 text-base mb-1">{{ $inst->course->title ?? 'Course' }}</div>
                                         <div class="flex items-center justify-between mt-4">
                                             <div class="text-xs text-slate-600 font-bold uppercase tracking-widest">
-                                                {{ $inst->installment_no == 0 ? 'Initial Deposit' : 'Installment #' . $inst->installment_no }}
+                                                {{ \App\Support\PaymentLabel::name($inst) }}
                                             </div>
                                             <div class="text-xl font-black text-indigo-700">£{{ number_format($inst->installment_amount - $inst->paid_amount, 2) }}</div>
                                         </div>

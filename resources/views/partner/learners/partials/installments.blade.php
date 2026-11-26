@@ -34,7 +34,8 @@
                             urgency: {!! json_encode($inst->urgency) !!},
                             is_overdue: {!! json_encode($inst->urgency === 'overdue') !!},
                             is_due_soon: {!! json_encode($inst->urgency === 'due_soon') !!},
-                            label: {!! json_encode($inst->installment_no == 0 ? "Deposit" : "Month " . $inst->installment_no) !!},
+                            label: {!! json_encode(\App\Support\PaymentLabel::name($inst)) !!},
+                            status_label: {!! json_encode(\App\Support\PaymentLabel::status($inst->status)) !!},
                             course_title: {!! json_encode($inst->course->title ?? "Course") !!},
                             amount: {!! json_encode((float) ($inst->installment_amount ?? 0)) !!},
                             paid: {!! json_encode((float) ($inst->paid_amount ?? 0)) !!},
@@ -273,8 +274,8 @@
                                     x-text="'£' + Number(row.paid).toFixed(2)"></td>
                                 <td class="px-4 py-3 text-center align-top">
                                     <span :class="getStatusBadgeClass(row.status)"
-                                        class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold capitalize shadow-sm"
-                                        x-text="row.status"></span>
+                                        class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold shadow-sm"
+                                        x-text="row.status_label || row.status"></span>
                                 </td>
                                 <td class="px-4 py-3 text-right align-top">
                                     <div x-show="row.status !== 'paid' && row.status !== 'awaiting_approval'" class="flex gap-2 justify-end">
@@ -387,7 +388,7 @@
                                         </div>
                                         <div class="font-bold text-blue-900 text-sm">{{ $inst->course->title ?? 'Course' }}</div>
                                         <div class="text-xs text-blue-700 mt-0.5">
-                                            {{ $inst->installment_no == 0 ? 'Deposit' : 'Month ' . $inst->installment_no }}
+                                            {{ \App\Support\PaymentLabel::name($inst) }}
                                         </div>
                                     </div>
 

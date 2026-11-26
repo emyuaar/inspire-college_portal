@@ -34,11 +34,19 @@
             if ($e->welcome_email_sent_at) $welcomeSent = true;
         }
 
+        // Activated = the first payment was approved. welcome_email_sent_at isn't set on partner enrolments, so the page
+        // kept saying "complete the first payment" after it was paid (26 Nov 2026): also look at the account itself.
+        $activated = $welcomeSent
+            || ($learner instanceof \App\Models\Crm\PartnerLearner && in_array($learner->activation_status, ['active', 'completed'], true))
+            || ($learner instanceof \App\Models\User && ((int) $learner->status_id === 2 || $learner->crm_approved))
+            || $enrolments->contains(fn ($e) => in_array(optional($e->status)->status, ['approved', 'active'], true));
+        $passwordSet = $passwordSet || ($learner instanceof \App\Models\User && !empty($learner->password_set_at));
+
         // Determine State
         $state = 'add_course';
         if ($hasEnrolment) $state = 'payment';
         if ($hasAwaitingProof) $state = 'review';
-        if ($welcomeSent) $state = 'password_sent';
+        if ($activated) $state = 'password_sent';
         if ($passwordSet) $state = 'completed';
     @endphp
 

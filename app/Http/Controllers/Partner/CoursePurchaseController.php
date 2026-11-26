@@ -72,7 +72,7 @@ class CoursePurchaseController extends Controller
                 return null;
             }
 
-            $course->assignment_notes = $assignment->notes;
+            // $assignment->notes are ICOL internal notes: not passed to the partner page (26 Nov 2026).
             $quote = $this->partnerPricing->quote($course, $assignment, (int) $partner->id);
             $finalFee = $quote['final_course_fee'];
             if (PartnerCourseAvailability::reason($course, (float) $finalFee)) {

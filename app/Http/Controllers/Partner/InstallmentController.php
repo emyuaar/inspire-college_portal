@@ -134,7 +134,7 @@ class InstallmentController extends Controller
         }
         $amountToPay = $partnerPricing->fromMinorUnits($amountToPayMinor);
 
-        $description = "DS-P{$enrolment->id} ".($installment->installment_no == 0 ? 'Deposit' : "{$installment->installment_no}th Installment")." Partner Payment for {$learnerName}";
+        $description = "DS-P{$enrolment->id} ".\App\Support\PaymentLabel::name($installment)." - partner payment for {$learnerName}";
 
         Stripe::setApiKey(config('services.stripe.secret'));
 

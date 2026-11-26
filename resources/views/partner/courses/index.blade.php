@@ -127,31 +127,21 @@
 
                                     <div class="grid grid-cols-2 gap-4 pt-4 border-t border-slate-200/60">
                                         <div>
-                                            <span class="block text-[10px] font-bold text-slate-400 uppercase">Deposit</span>
+                                            <span class="block text-[10px] font-bold text-slate-400 uppercase">Initial payment</span>
                                             <span class="text-sm font-black text-slate-800">£{{ number_format($course->installment_plan['deposit'], 2) }}</span>
                                         </div>
                                         <div class="text-right">
                                             <span class="block text-[10px] font-bold text-slate-400 uppercase">Plan</span>
                                             <span class="text-sm font-black text-slate-800">£{{ number_format($course->installment_plan['monthly_amount'], 2) }} <span class="text-[10px] font-bold text-slate-400">/mo</span></span>
-                                            <span class="block text-[10px] font-bold text-emerald-600 uppercase">{{ $course->installment_plan['months'] + 1 }} Months</span>
+                                            {{-- e.g. "then 3 monthly payments" (it said "4 MONTHS" for an initial payment + 3 monthly, 26 Nov 2026) --}}
+                                            <span class="block text-[10px] font-bold text-emerald-600 uppercase">then {{ $course->installment_plan['months'] }} monthly {{ $course->installment_plan['months'] == 1 ? 'payment' : 'payments' }}</span>
                                         </div>
                                     </div>
                                 </div>
                                 @endif
                             </div>
 
-                            {{-- Partner Commercial Notes --}}
-                            @if(!empty($course->assignment_notes))
-                                <div class="p-4 rounded-2xl bg-ds-pink/5 border border-ds-pink/10 flex gap-3">
-                                    <i class="fa-solid fa-circle-info text-ds-pink mt-0.5 text-xs"></i>
-                                    <div>
-                                        <p class="text-[10px] font-black text-ds-pink uppercase tracking-widest mb-1">Commercial Note</p>
-                                        <p class="text-xs text-slate-600 font-medium leading-relaxed italic">
-                                            "{{ $course->assignment_notes }}"
-                                        </p>
-                                    </div>
-                                </div>
-                            @endif
+                            {{-- The assignment notes are ICOL's internal notes (labelled so in the CRM): never shown to partners (26 Nov 2026). --}}
                         </div>
 
                         {{-- Footer Actions --}}

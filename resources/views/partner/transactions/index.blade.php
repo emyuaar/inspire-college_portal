@@ -10,7 +10,7 @@
     <div class="md:flex md:items-center md:justify-between">
         <div class="flex-1 min-w-0">
             <h1 class="text-2xl font-bold text-slate-900 sm:truncate">Payment History</h1>
-            <p class="mt-1 text-sm text-slate-500">Review all payments made for your learners and download reports.</p>
+            <p class="mt-1 text-sm text-slate-500">Every payment ICOL has received for your learners: £{{ number_format($total, 2) }}{{ $type !== 'all' || $search !== '' ? ' shown' : ' in total' }}.</p>
         </div>
         <div class="mt-4 flex md:mt-0 md:ml-4 gap-3">
              <div class="relative rounded-md shadow-sm max-w-xs">
@@ -36,11 +36,11 @@
         </a>
         <a href="{{ route('partner.transactions.index', ['type' => 'deposits', 'search' => $search]) }}" 
             class="px-4 py-2 rounded-lg text-xs font-bold transition-all {{ $type === 'deposits' ? 'bg-blue-600 text-white shadow-md' : 'text-slate-500 hover:bg-blue-50 hover:text-blue-600' }}">
-            Deposits
+            Initial payments
         </a>
         <a href="{{ route('partner.transactions.index', ['type' => 'installments', 'search' => $search]) }}" 
             class="px-4 py-2 rounded-lg text-xs font-bold transition-all {{ $type === 'installments' ? 'bg-amber-500 text-white shadow-md' : 'text-slate-500 hover:bg-amber-50 hover:text-amber-600' }}">
-            Installments
+            Monthly payments
         </a>
         <a href="{{ route('partner.transactions.index', ['type' => 'full', 'search' => $search]) }}" 
             class="px-4 py-2 rounded-lg text-xs font-bold transition-all {{ $type === 'full' ? 'bg-emerald-600 text-white shadow-md' : 'text-slate-500 hover:bg-emerald-50 hover:text-emerald-600' }}">
@@ -85,13 +85,14 @@
                                 <span class="text-sm font-black text-slate-900">£{{ number_format($tx->amount, 2) }}</span>
                             </td>
                             <td class="px-6 py-4 text-center">
-                                @if(str_contains($tx->type, 'Deposit'))
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-100">DEPOSIT</span>
-                                @elseif(str_contains($tx->type, 'Installment'))
+                                @if($tx->kind === 'initial')
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-100">INITIAL PAYMENT</span>
+                                @elseif($tx->kind === 'monthly')
                                     <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-100">{{ strtoupper($tx->type) }}</span>
                                 @else
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-100">FULL PAID</span>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-100">FULL PAYMENT</span>
                                 @endif
+                                <div class="text-[10px] text-slate-400 mt-1">{{ $tx->method }}</div>
                             </td>
                             <td class="px-6 py-4 text-right">
                                 <div class="flex items-center justify-end gap-2 text-xs">
