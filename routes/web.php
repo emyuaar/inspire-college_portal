@@ -121,6 +121,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/transactions', [\App\Http\Controllers\Partner\TransactionController::class, 'index'])
             ->name('transactions.index');
 
+        // Commission ICOL pays the partner per learner (26 Nov 2026)
+        Route::get('/commission', [\App\Http\Controllers\Partner\CommissionController::class, 'index'])
+            ->name('commission.index');
+
         // Partner Profile
         Route::get('/profile', [\App\Http\Controllers\Partner\PartnerProfileController::class, 'edit'])
             ->name('profile.edit');
