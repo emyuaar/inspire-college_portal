@@ -68,7 +68,7 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => env('APP_TIMEZONE', 'Europe/London'), // UK time, same as the website and CRM (was UTC until 26 Nov 2026)
 
     /*
     |--------------------------------------------------------------------------

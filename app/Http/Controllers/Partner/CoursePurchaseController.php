@@ -12,6 +12,7 @@ use App\Models\Crm\OrderInstallment;
 use App\Models\User;
 use App\Models\Website\Course;
 use App\Services\PartnerCoursePricingService;
+use App\Support\PartnerCourseAvailability;
 use DomainException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -74,6 +75,9 @@ class CoursePurchaseController extends Controller
             $course->assignment_notes = $assignment->notes;
             $quote = $this->partnerPricing->quote($course, $assignment, (int) $partner->id);
             $finalFee = $quote['final_course_fee'];
+            if (PartnerCourseAvailability::reason($course, (float) $finalFee)) {
+                return null; // unpublished, no price, or OTHM not approved: not offered to partners
+            }
 
             // Populate View-Expected Arrays
             $course->full_plan = [
@@ -175,6 +179,9 @@ class CoursePurchaseController extends Controller
             $course->level_name = trim(strip_tags($level));
 
             $quote = $this->partnerPricing->quote($course, $assignment, (int) $partner->id);
+            if (PartnerCourseAvailability::reason($course, (float) $quote['final_course_fee'])) {
+                return null; // unpublished, no price, or OTHM not approved: can't be chosen
+            }
 
             // 2. Base Price from Website Database (Primary Source)
             $course->base_price = $quote['original_course_fee'];
@@ -256,6 +263,10 @@ class CoursePurchaseController extends Controller
             return back()->with('error', 'Selected course is not assigned to your account.');
         }
 
+        if ($blocked = $this->unavailable($courseId, (int) $partner->id)) {
+            return back()->with('error', $blocked);
+        }
+
         // Check for existing active/pending enrollment
         $existing = Enrolment::where(function ($q) use ($learner) {
             if (isset($learner->personal_email)) { // It's a PartnerLearner record
@@ -303,6 +314,10 @@ class CoursePurchaseController extends Controller
             ->firstOrFail();
 
         $quote = $this->partnerPricing->quote($course, $assignment, (int) $partner->id);
+
+        if ($blocked = PartnerCourseAvailability::reason($course, (float) $quote['final_course_fee'])) {
+            return redirect()->route('partner.learners.show', $learner->id)->with('error', $blocked);
+        }
 
         $alreadyEnrolled = Enrolment::where(function ($query) use ($learner) {
             if (isset($learner->personal_email)) {
@@ -358,6 +373,10 @@ class CoursePurchaseController extends Controller
 
         $quote = $this->partnerPricing->quote($course, $assignment, (int) $partner->id);
 
+        if ($blocked = PartnerCourseAvailability::reason($course, (float) $quote['final_course_fee'])) {
+            return redirect()->route('partner.learners.show', $learner->id)->with('error', $blocked);
+        }
+
         DB::connection('mysql_crm')->beginTransaction();
 
         try {
@@ -394,6 +413,20 @@ class CoursePurchaseController extends Controller
 
             return back()->with('error', 'Error: '.$e->getMessage());
         }
+    }
+
+    /** Reason the partner can't enrol on this assigned course now (unpublished, no price, OTHM not approved), or null. */
+    private function unavailable($courseId, int $partnerId): ?string
+    {
+        $course = Course::find($courseId);
+        $assignment = \App\Models\Crm\PartnerAssignedCourse::where('partner_id', $partnerId)
+            ->where('course_id', $courseId)->where('status', 'active')->first();
+        if (! $course || ! $assignment) {
+            return 'This course is no longer offered.';
+        }
+        $quote = $this->partnerPricing->quote($course, $assignment, $partnerId);
+
+        return PartnerCourseAvailability::reason($course, (float) $quote['final_course_fee']);
     }
 
     private function getAvailablePlans($assignment, array $quote)
@@ -455,6 +488,9 @@ class CoursePurchaseController extends Controller
             ->firstOrFail();
 
         $quote = $this->partnerPricing->quote($enrolment->course, $assignment, (int) $partner->id);
+        if ($blocked = PartnerCourseAvailability::reason($enrolment->course, (float) $quote['final_course_fee'])) {
+            return redirect()->route('partner.learners.show', $enrolment->learner_id)->with('error', $blocked);
+        }
         $plans = $this->getAvailablePlans($assignment, $quote);
 
         return view('partner.courses.choose_plan', [
@@ -484,6 +520,10 @@ class CoursePurchaseController extends Controller
             ->firstOrFail();
 
         $quote = $this->partnerPricing->quote($enrolment->course, $assignment, (int) $partner->id);
+
+        if ($blocked = PartnerCourseAvailability::reason($enrolment->course, (float) $quote['final_course_fee'])) {
+            return redirect()->route('partner.learners.show', $enrolment->learner_id)->with('error', $blocked);
+        }
 
         DB::connection('mysql_crm')->beginTransaction();
 

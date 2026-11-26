@@ -122,8 +122,40 @@ class PartnerCourseEnrolmentPricingTest extends TestCase
             $table->string('title');
             $table->decimal('regular_price', 10, 2)->default(0);
             $table->decimal('sale_price', 10, 2)->default(0);
+            $table->unsignedTinyInteger('status')->default(2); // 2 = published
             $table->timestamps();
+            $table->softDeletes();
         });
+    }
+
+    /** 26 Nov 2026: an assigned course that is unpublished or priced £0 can't be enrolled on (it allowed £0 enrolments). */
+    public function test_partner_cannot_enrol_on_unpublished_or_zero_price_course(): void
+    {
+        DB::connection('mysql_portal')->table('users')->insert([
+            ['id' => 10, 'org_id' => 10, 'first_name' => 'Partner', 'sur_name' => 'Company', 'email_address' => 'partner@example.test', 'password' => 'x', 'crm_approved' => 1],
+            ['id' => 11, 'org_id' => 10, 'first_name' => 'Learner', 'sur_name' => 'One', 'email_address' => 'learner@example.test', 'password' => 'x', 'crm_approved' => 1],
+        ]);
+        DB::connection('mysql_website')->table('courses')->insert([
+            ['id' => 21, 'title' => 'Unpublished Course', 'regular_price' => '600.00', 'sale_price' => '0.00', 'status' => 1],
+            ['id' => 22, 'title' => 'Free By Mistake', 'regular_price' => '0.00', 'sale_price' => '0.00', 'status' => 2],
+        ]);
+        foreach ([31 => 21, 32 => 22] as $id => $courseId) {
+            DB::connection('mysql_crm')->table('partner_assigned_courses')->insert([
+                'id' => $id, 'partner_id' => 10, 'course_id' => $courseId, 'discount_type' => 'percentage', 'discount_value' => '0.00',
+                'allow_full_payment' => 1, 'allow_two_months' => 0, 'allow_three_months' => 0, 'allow_installments' => 0, 'status' => 'active',
+            ]);
+        }
+
+        $partner = User::findOrFail(10);
+        foreach ([21 => 'not currently open for enrolment', 22 => 'no price set yet'] as $courseId => $reason) {
+            $this->actingAs($partner)->get("/partner/learners/11/enrol/$courseId/plan")
+                ->assertRedirect(route('partner.learners.show', 11))->assertSessionHas('error', fn ($m) => str_contains($m, $reason));
+            $this->actingAs($partner)->post("/partner/learners/11/enrol/$courseId/plan", ['plan_type' => 'full'])
+                ->assertRedirect(route('partner.learners.show', 11))->assertSessionHas('error', fn ($m) => str_contains($m, $reason));
+        }
+
+        $this->assertDatabaseCount('enrolments', 0, 'mysql_crm');
+        $this->assertDatabaseCount('orders', 0, 'mysql_crm');
     }
 
     private function createCrmSchema(): void

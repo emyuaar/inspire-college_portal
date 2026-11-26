@@ -10,7 +10,7 @@ trait SupportTimezoneTrait
     {
         if (!$date) return '';
         
-        $tz = 'Asia/Karachi';
+        $tz = config('app.timezone'); // UK time (Europe/London)
         
         $carbon = Carbon::parse($date);
         return $carbon->setTimezone($tz)->format($format);
@@ -20,7 +20,7 @@ trait SupportTimezoneTrait
     {
         if (!$date) return '';
         
-        $tz = 'Asia/Karachi';
+        $tz = config('app.timezone'); // UK time (Europe/London)
         
         $carbon = Carbon::parse($date);
         return $carbon->diffForHumans();
