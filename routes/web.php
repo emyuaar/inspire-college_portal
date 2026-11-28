@@ -64,6 +64,13 @@ Route::middleware('auth')->group(function () {
         Route::get('/learners/{learner}', [\App\Http\Controllers\Partner\PartnerLearnerController::class, 'show'])
             ->name('learners.show');
 
+        // Group enrolments (28 Nov 2026): several learners on one course together at the group price.
+        Route::get('/groups', [\App\Http\Controllers\Partner\GroupEnrolmentController::class, 'index'])->name('groups.index');
+        Route::get('/groups/create', [\App\Http\Controllers\Partner\GroupEnrolmentController::class, 'create'])->name('groups.create');
+        Route::post('/groups', [\App\Http\Controllers\Partner\GroupEnrolmentController::class, 'store'])->name('groups.store');
+        Route::get('/groups/{group}', [\App\Http\Controllers\Partner\GroupEnrolmentController::class, 'show'])->whereNumber('group')->name('groups.show');
+        Route::post('/groups/{group}/learners', [\App\Http\Controllers\Partner\GroupEnrolmentController::class, 'addLearner'])->whereNumber('group')->name('groups.add_learner');
+
         // Partner Courses List
         Route::get('/courses', [\App\Http\Controllers\Partner\CoursePurchaseController::class, 'index'])
             ->name('courses.index');

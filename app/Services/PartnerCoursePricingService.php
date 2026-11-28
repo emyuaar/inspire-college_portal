@@ -81,12 +81,52 @@ class PartnerCoursePricingService
         ];
     }
 
+    /**
+     * Group enrolment price (28 Nov 2026): the group price ICOL set for this partner and course (CRM), or the price a
+     * group was submitted at ($pricePerLearner, fixed on the group). Same shape as quote(); never from the browser.
+     */
+    public function groupQuote(Course $course, PartnerAssignedCourse $assignment, int $partnerId, ?string $pricePerLearner = null): array
+    {
+        $this->assertAssignmentIsUsable($course, $assignment, $partnerId);
+
+        $price = $pricePerLearner ?? (string) ($assignment->group_price ?? '');
+        if ($price === '' || $this->toMinorUnits($price) <= 0) {
+            throw new DomainException('No group price is set for this course.');
+        }
+        $originalMinor = $this->toMinorUnits($this->originalFee($course));
+        $priceMinor = $this->toMinorUnits($price);
+
+        return [
+            'partner_id' => $partnerId,
+            'course_id' => (int) $course->id,
+            'partner_course_assignment_id' => (int) $assignment->id,
+            'original_fee_minor' => $originalMinor,
+            'original_course_fee' => $this->fromMinorUnits($originalMinor),
+            'partner_discount_type' => 'group_price',
+            'partner_discount_value' => $this->normaliseDecimal($price),
+            'partner_discount_amount_minor' => max(0, $originalMinor - $priceMinor),
+            'partner_discount_amount' => $this->fromMinorUnits(max(0, $originalMinor - $priceMinor)),
+            'final_fee_minor' => $priceMinor,
+            'final_course_fee' => $this->fromMinorUnits($priceMinor),
+            'group_price' => true,
+        ];
+    }
+
     public function buildPlan(
         PartnerAssignedCourse $assignment,
         string $planType,
         array $quote,
         ?PartnerCoursePaymentPlan $customPlan = null
     ): array {
+        // Group enrolments are always paid in full, per learner, at the group price (28 Nov 2026).
+        if ($planType === 'group_full') {
+            if (empty($quote['group_price'])) {
+                throw new DomainException('The group payment plan needs a group price.');
+            }
+
+            return $this->planFromAmounts('full', 'Full Payment (group price)', 'full', [$quote['final_fee_minor']]);
+        }
+
         if ($planType === 'full') {
             if (!$assignment->allow_full_payment) {
                 throw new DomainException('Full payment is not enabled for this partner course.');

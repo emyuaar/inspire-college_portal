@@ -14,6 +14,8 @@ class PartnerAssignedCourse extends Model
         'course_id',
         'discount_type',
         'discount_value',
+        'group_price',      // group enrolments (28 Nov 2026), set in the CRM
+        'group_min_size',
         'allow_full_payment',
         'allow_two_months',
         'allow_three_months',

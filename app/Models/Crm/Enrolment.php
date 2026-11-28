@@ -18,6 +18,7 @@ class Enrolment extends Model
         'learner_id',
         'partner_learner_id',
         'partner_id',
+        'partner_enrolment_group_id', // group enrolment (28 Nov 2026)
         'status_id',
     ];
 

@@ -144,6 +144,16 @@
                             {{-- The assignment notes are ICOL's internal notes (labelled so in the CRM): never shown to partners (26 Nov 2026). --}}
                         </div>
 
+                        @if($course->group_price)
+                            <div class="mx-6 mb-4 p-3 rounded-xl bg-violet-50 border border-violet-100 flex items-center justify-between gap-3">
+                                <div class="text-xs text-violet-900">
+                                    <span class="font-bold">Group price</span> for {{ $course->group_min_size }}+ learners enrolled together
+                                    <span class="block text-sm font-black">£{{ number_format((float) $course->group_price, 2) }} per learner</span>
+                                </div>
+                                <a href="{{ route('partner.groups.create', ['course' => $course->id]) }}" class="shrink-0 px-3 py-2 rounded-lg bg-violet-700 text-white text-xs font-bold hover:bg-violet-800">Enrol a group</a>
+                            </div>
+                        @endif
+
                         {{-- Footer Actions --}}
                         <div class="p-6 pt-0 mt-auto flex items-center gap-2">
                              <a href="{{ route('partner.learners.create') }}?course_id={{ $course->id }}" 
