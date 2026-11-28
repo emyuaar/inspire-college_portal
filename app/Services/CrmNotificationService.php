@@ -46,10 +46,14 @@ class CrmNotificationService
             }
         }
 
+        // LCPS Partners (28 Nov 2026): the CRM keeps LCPS partners in their own lists; say so and open the LCPS list.
+        $isLcps = (bool) rescue(fn () => DB::connection('mysql_crm')->table('partner_profiles')
+            ->where('partner_id', (int) $proof->partner_id)->where('network', 'lcps')->exists(), false, false);
+
         $notificationData = [
             'type' => 'payment_proof',
             'subtype' => 'partner_proof_submitted',
-            'title' => 'Partner Payment Proof Submitted',
+            'title' => $isLcps ? 'LCPS Partner Payment Proof Submitted' : 'Partner Payment Proof Submitted',
             'identifier' => '£' . number_format($amount, 2),
             'display_name' => $partnerName,
             'secondary_text' => 'Learner: ' . $learnerName,
@@ -57,12 +61,12 @@ class CrmNotificationService
             'entity_type' => 'partner_payment_proof',
             'entity_id' => $proof->id,
             'enrolment_id' => $enrolment ? $enrolment->id : null,
-            'action_url' => '/admin/partner-proofs?proof_id=' . $proof->id, // Handled by CRM
+            'action_url' => '/admin/partner-proofs?proof_id=' . $proof->id . ($isLcps ? '&network=lcps' : ''), // Handled by CRM
             'route_name' => 'admin.partner-proofs.index',
-            'route_params' => ['proof_id' => $proof->id],
+            'route_params' => ['proof_id' => $proof->id] + ($isLcps ? ['network' => 'lcps'] : []),
             'required_permissions' => ['crm.payments.approve'],
             'fallback_route' => 'admin.dashboard',
-            'message' => "Partner $partnerName submitted a payment proof of £" . number_format($amount, 2) . " for $learnerName.",
+            'message' => ($isLcps ? 'LCPS partner ' : 'Partner ') . "$partnerName submitted a payment proof of £" . number_format($amount, 2) . " for $learnerName.",
             'severity' => 'info',
             'created_at' => now()->toDateTimeString(),
         ];
