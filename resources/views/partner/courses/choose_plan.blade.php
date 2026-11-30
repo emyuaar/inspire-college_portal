@@ -140,7 +140,7 @@
 
                     {{-- Fee the partner charges this learner (30 Nov 2026): for ICOL's records; the plan above is what the partner pays ICOL. --}}
                     @if(!empty($feeBounds))
-                        <div class="mt-8 p-5 rounded-2xl border-2 border-indigo-100 bg-indigo-50/40">
+                        <div class="mt-8 p-5 rounded-2xl border-2 border-indigo-100 bg-indigo-50">
                             <label for="learner_fee" class="block text-sm font-black text-slate-900">Fee you charge this learner (£) <span class="text-rose-600">*</span></label>
                             <p class="mt-1 text-xs text-slate-500">
                                 The course fee your learner pays you. At least £{{ number_format($feeBounds['min'], 2) }} (the ICOL price)@if($feeBounds['max'] !== null), at most £{{ number_format($feeBounds['max'], 2) }}@endif.
@@ -152,7 +152,7 @@
                                     min="{{ number_format($feeBounds['min'], 2, '.', '') }}"
                                     @if($feeBounds['max'] !== null) max="{{ number_format($feeBounds['max'], 2, '.', '') }}" @endif
                                     value="{{ old('learner_fee') }}" placeholder="e.g. {{ number_format($feeBounds['min'], 2, '.', '') }}"
-                                    class="w-full rounded-xl border-slate-300 text-lg font-bold py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500">
+                                    class="w-full rounded-xl border-slate-300 text-lg font-bold py-2 px-3 focus:ring-indigo-500">
                             </div>
                             @error('learner_fee')
                                 <p class="mt-2 text-sm font-semibold text-rose-600">{{ $message }}</p>

@@ -19,7 +19,7 @@
         </div>
     </div>
 
-    <div class="bg-violet-50 border border-violet-100 rounded-xl p-4 text-sm text-violet-900">
+    <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-4 text-sm text-indigo-800">
         Pay for each learner from their page (<strong>Open</strong>): pay by bank transfer and upload the payment proof.
         A learner's account is activated when ICOL approves their payment.
     </div>
@@ -71,7 +71,7 @@
             @endif
             @include('partner.groups.partials.learner-fields', ['prefix' => '', 'values' => old(), 'feeBounds' => $feeBounds ?? null])
             <div class="text-right">
-                <button type="submit" class="px-6 py-2.5 rounded-full bg-ds-navy text-white font-bold text-sm hover:bg-ds-navy/90">Add learner</button>
+                <button type="submit" class="px-6 py-2.5 rounded-full bg-ds-navy text-white font-bold text-sm hover:bg-[#1E0B37]">Add learner</button>
             </div>
         </form>
     @else

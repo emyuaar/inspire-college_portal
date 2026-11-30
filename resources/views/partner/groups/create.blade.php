@@ -43,7 +43,7 @@
 
     @if($errors->any())
         <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-800">
-            <ul class="list-disc pl-5 space-y-1">
+            <ul class="list-disc pl-4 space-y-1">
                 @foreach(array_unique($errors->all()) as $msg)<li>{{ $msg }}</li>@endforeach
             </ul>
         </div>
@@ -79,7 +79,7 @@
             <button type="button" id="addRow" class="px-5 py-2.5 rounded-full border border-slate-300 bg-white text-sm font-bold text-slate-700 hover:border-ds-navy">+ Add another learner</button>
             <div class="flex items-center gap-4">
                 <a href="{{ route('partner.groups.index') }}" class="text-sm font-bold text-slate-500 hover:text-slate-700">Cancel</a>
-                <button type="submit" class="px-8 py-2.5 rounded-full bg-ds-navy text-white font-bold text-sm hover:bg-ds-navy/90">Enrol the group</button>
+                <button type="submit" class="px-8 py-2.5 rounded-full bg-ds-navy text-white font-bold text-sm hover:bg-[#1E0B37]">Enrol the group</button>
             </div>
         </div>
         <p class="text-xs text-slate-500">Nothing is created unless all {{ $minSize }} or more learners are complete. Each learner gets their own page to pay for them; their account is activated when ICOL approves the payment.</p>

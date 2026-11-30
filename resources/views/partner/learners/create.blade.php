@@ -116,7 +116,7 @@
 
         <div class="flex items-center justify-end gap-4">
             <a href="{{ route('partner.learners.index') }}" class="px-6 py-2.5 text-sm font-bold text-slate-500 hover:text-slate-700 transition-colors">Cancel</a>
-            <button type="submit" class="px-8 py-2.5 rounded-full bg-ds-navy text-white font-bold text-sm hover:bg-ds-navy/90 transition-all shadow-md">
+            <button type="submit" class="px-8 py-2.5 rounded-full bg-ds-navy text-white font-bold text-sm hover:bg-[#1E0B37] transition-all shadow-md">
                 Create Profile & Continue
             </button>
         </div>

@@ -25,7 +25,7 @@
                             <div class="font-semibold text-slate-800">{{ $course->title }}</div>
                             <div class="text-xs text-slate-500">£{{ number_format((float) $assignment->group_price, 2) }} per learner &middot; at least {{ max(2, (int) $assignment->group_min_size) }} learners</div>
                         </div>
-                        <a href="{{ route('partner.groups.create', ['course' => $course->id]) }}" class="px-4 py-2 rounded-lg bg-violet-700 text-white text-xs font-bold hover:bg-violet-800">Enrol a group</a>
+                        <a href="{{ route('partner.groups.create', ['course' => $course->id]) }}" class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold hover:opacity-90">Enrol a group</a>
                     </div>
                 @endforeach
             </div>
