@@ -19,6 +19,7 @@ class Enrolment extends Model
         'partner_learner_id',
         'partner_id',
         'partner_enrolment_group_id', // group enrolment (28 Nov 2026)
+        'partner_learner_fee',        // fee the partner charges the learner (30 Nov 2026)
         'status_id',
     ];
 

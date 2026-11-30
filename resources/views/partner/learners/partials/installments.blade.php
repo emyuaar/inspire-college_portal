@@ -42,8 +42,7 @@
                             status: {!! json_encode(strtolower($inst->status ?? 'pending')) !!},
                             receipt_path: {!! json_encode($inst->receipt_path) !!},
                             receipt_url: {!! json_encode($inst->receipt_path ? route('partner.installments.receipt', $inst->id) : null) !!},
-                            rejection_reason: {!! json_encode($inst->rejection_reason) !!},
-                            checkout_url: {!! json_encode(route("partner.installments.checkout", $inst->id)) !!}
+                            rejection_reason: {!! json_encode($inst->rejection_reason) !!}
                         },
                     @endforeach
                             ],
@@ -279,16 +278,10 @@
                                 </td>
                                 <td class="px-4 py-3 text-right align-top">
                                     <div x-show="row.status !== 'paid' && row.status !== 'awaiting_approval'" class="flex gap-2 justify-end">
-                                        {{-- Pay Button --}}
-                                        <a :href="row.checkout_url"
-                                            class="inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white bg-ds-navy rounded shadow-sm hover:bg-[#1E0B37] hover:shadow-md transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ds-navy">
-                                            Pay
-                                        </a>
-
-                                        {{-- Proof Button --}}
+                                        {{-- Proof Button (card payment removed for partners, 30 Nov 2026) --}}
                                         <button type="button" data-bs-toggle="modal" :data-bs-target="'#payModal-' + row.id"
-                                            class="inline-flex items-center justify-center px-2 py-1 text-xs font-medium leading-none text-slate-700 bg-white border border-slate-200 rounded shadow-sm hover:border-ds-navy hover:text-ds-navy hover:bg-slate-50 transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ds-navy">
-                                            Proof
+                                            class="inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white bg-ds-navy rounded shadow-sm hover:bg-[#1E0B37] hover:shadow-md transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ds-navy">
+                                            Upload Proof
                                         </button>
                                     </div>
 

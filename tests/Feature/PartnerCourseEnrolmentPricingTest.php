@@ -99,6 +99,55 @@ class PartnerCourseEnrolmentPricingTest extends TestCase
         $this->assertSame('20.00', $unchanged['partner_discount_value']);
     }
 
+    /**
+     * 30 Nov 2026: the partner types the fee they charge the learner. At least ICOL's price (here £480), at most the
+     * CRM cap (£700). It's saved on the enrolment; what the partner pays ICOL doesn't change.
+     */
+    public function test_partner_learner_fee_is_required_between_icol_price_and_cap(): void
+    {
+        Schema::connection('mysql_crm')->table('enrolments', fn (Blueprint $t) => $t->decimal('partner_learner_fee', 10, 2)->nullable());
+        Schema::connection('mysql_crm')->table('partner_assigned_courses', fn (Blueprint $t) => $t->decimal('max_learner_fee', 10, 2)->nullable());
+        \App\Support\PartnerLearnerFee::flush();
+
+        DB::connection('mysql_portal')->table('users')->insert([
+            ['id' => 10, 'org_id' => 10, 'first_name' => 'Partner', 'sur_name' => 'Company', 'email_address' => 'partner@example.test', 'password' => 'x', 'crm_approved' => 1],
+            ['id' => 11, 'org_id' => 10, 'first_name' => 'Learner', 'sur_name' => 'One', 'email_address' => 'learner@example.test', 'password' => 'x', 'crm_approved' => 1],
+        ]);
+        DB::connection('mysql_website')->table('courses')->insert(['id' => 20, 'title' => 'Partner Test Course', 'regular_price' => '600.00', 'sale_price' => '0.00']);
+        DB::connection('mysql_crm')->table('partner_assigned_courses')->insert([
+            'id' => 30, 'partner_id' => 10, 'course_id' => 20, 'discount_type' => 'percentage', 'discount_value' => '20.00',
+            'max_learner_fee' => '700.00', 'allow_full_payment' => 1, 'allow_two_months' => 0, 'allow_three_months' => 0, 'allow_installments' => 0, 'status' => 'active',
+        ]);
+        $partner = User::findOrFail(10);
+        $url = '/partner/learners/11/enrol/20/plan';
+
+        $this->actingAs($partner)->get($url)->assertOk()->assertSee('Fee you charge this learner', false);
+
+        foreach (['' => 'Type the fee', '479.99' => 'lower than the ICOL price of £480.00', '700.01' => 'more than £700.00'] as $fee => $message) {
+            $this->actingAs($partner)->from($url)->post($url, ['plan_type' => 'full', 'learner_fee' => $fee])
+                ->assertSessionHasErrors('learner_fee');
+            $this->assertStringContainsString($message, session('errors')->first('learner_fee'));
+        }
+        $this->assertDatabaseCount('enrolments', 0, 'mysql_crm');
+
+        $this->actingAs($partner)->post($url, ['plan_type' => 'full', 'learner_fee' => '650'])
+            ->assertSessionHasNoErrors()->assertRedirect(route('partner.learners.show', 11));
+        $this->assertDatabaseHas('enrolments', ['partner_id' => 10, 'course_id' => 20, 'partner_learner_fee' => '650.00'], 'mysql_crm');
+        $this->assertDatabaseHas('orders', ['amount' => '480.00'], 'mysql_crm'); // the partner still pays ICOL's price
+
+        // No cap set in the CRM: any fee from ICOL's price up, but not a typo bigger than the database column.
+        $noCap = (object) ['max_learner_fee' => null];
+        $this->assertSame(5000.0, \App\Support\PartnerLearnerFee::fromInput('£5,000', $noCap, 480));
+        try {
+            \App\Support\PartnerLearnerFee::fromInput('45000000', $noCap, 480);
+            $this->fail('A fee above the limit must be refused.');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->assertStringContainsString('looks too high', $e->errors()['learner_fee'][0]);
+        }
+
+        \App\Support\PartnerLearnerFee::flush();
+    }
+
     private function createPortalSchema(): void
     {
         Schema::connection('mysql_portal')->create('users', function (Blueprint $table) {

@@ -60,7 +60,7 @@
                         <h2 class="text-sm font-bold text-slate-900">Learner <span class="row-no">{{ $i + 1 }}</span></h2>
                         <button type="button" class="remove-row text-xs font-semibold text-red-600 hover:underline">Remove</button>
                     </div>
-                    @include('partner.groups.partials.learner-fields', ['prefix' => "learners[$i]", 'values' => $row])
+                    @include('partner.groups.partials.learner-fields', ['prefix' => "learners[$i]", 'values' => $row, 'feeBounds' => $feeBounds ?? null])
                 </div>
             @endforeach
         </div>
@@ -71,7 +71,7 @@
                     <h2 class="text-sm font-bold text-slate-900">Learner <span class="row-no"></span></h2>
                     <button type="button" class="remove-row text-xs font-semibold text-red-600 hover:underline">Remove</button>
                 </div>
-                @include('partner.groups.partials.learner-fields', ['prefix' => 'learners[__I__]', 'values' => []])
+                @include('partner.groups.partials.learner-fields', ['prefix' => 'learners[__I__]', 'values' => [], 'feeBounds' => $feeBounds ?? null])
             </div>
         </template>
 

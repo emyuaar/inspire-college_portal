@@ -75,7 +75,7 @@
                     @if($state == 'add_course')
                         The learner profile is created, but access is not active yet. Add a course, complete the first payment, and the learner will receive a secure password setup email.
                     @elseif($state == 'payment')
-                        This learner is enrolled on <strong>{{ $courseName }}</strong>. Please complete the first payment by Stripe or upload bank transfer proof. Once payment is confirmed, the learner will receive a secure password setup email.
+                        This learner is enrolled on <strong>{{ $courseName }}</strong>. Please pay by bank transfer and upload the payment proof. Once payment is confirmed, the learner will receive a secure password setup email.
                     @elseif($state == 'review')
                         We’ve received the payment proof. The learner account will activate automatically once our team approves it.
                     @elseif($state == 'password_sent')
@@ -305,6 +305,9 @@
                                         {{ optional($enrolment->course)->title ?? 'Unknown Course' }}
                                     </h3>
                                     <p class="text-xs text-slate-500 mt-1">Enrolled on {{ $enrolment->created_at->format('M d, Y') }}</p>
+                                    @if($enrolment->partner_learner_fee !== null)
+                                        <p class="text-xs text-slate-600 mt-1">Fee you charge this learner: <span class="font-bold text-slate-800">£{{ number_format((float) $enrolment->partner_learner_fee, 2) }}</span></p>
+                                    @endif
                                 </div>
                                 
                                 <div class="shrink-0 pt-1">
@@ -367,27 +370,9 @@
                                                     </div>
                                                 @endif
 
-                                                {{-- Option 1: Stripe (if enabled/available) --}}
-                                                <form action="{{ route('partner.checkout', $isPending ? 'pending-'.$learner->id : $learner->id) }}" method="POST">
-                                                    @csrf
-                                                    <input type="hidden" name="enrolment_id" value="{{ $enrolment->id }}">
-                                                    <x-ui.button variant="primary" size="sm" type="submit" class="w-full justify-center">
-                                                        <x-slot name="icon">
-                                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
-                                                        </x-slot>
-                                                        Pay via Stripe
-                                                    </x-ui.button>
-                                                </form>
-
-                                                <div class="relative flex py-1 items-center">
-                                                    <div class="flex-grow border-t border-slate-200"></div>
-                                                    <span class="flex-shrink mx-2 text-[10px] text-slate-400 font-bold uppercase">OR</span>
-                                                    <div class="flex-grow border-t border-slate-200"></div>
-                                                </div>
-
-                                                {{-- Option 2: Bank Transfer (Upload Proof) --}}
+                                                {{-- Partners pay by bank transfer + proof only; card payment removed (30 Nov 2026). --}}
                                                 {{-- Re-using the installment modal from the partial --}}
-                                                <x-ui.button variant="outline" size="sm" class="w-full justify-center" data-bs-toggle="modal" data-bs-target="#payModal-{{ $currentInst->id }}">
+                                                <x-ui.button variant="primary" size="sm" class="w-full justify-center" data-bs-toggle="modal" data-bs-target="#payModal-{{ $currentInst->id }}">
                                                     <x-slot name="icon">
                                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
                                                     </x-slot>

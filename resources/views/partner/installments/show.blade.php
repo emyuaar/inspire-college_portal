@@ -242,13 +242,10 @@
                                      <span class="text-[10px] font-black text-emerald-400 uppercase tracking-widest"><i class="fa-solid fa-check mr-1"></i> Completed</span>
                                 @else
                                     <div class="flex items-center justify-end gap-2">
-                                        <a href="{{ route('partner.installments.checkout', $inst->id) }}" 
-                                            class="inline-flex items-center justify-center px-4 py-2 bg-ds-pink text-white text-[10px] font-black uppercase tracking-widest rounded-xl hover:bg-pink-700 shadow-lg shadow-pink-200 transition-all hover:-translate-y-0.5 active:translate-y-0">
-                                            Pay Now
-                                        </a>
+                                        {{-- Card payment removed for partners (30 Nov 2026): bank transfer + proof only. --}}
                                         <button type="button" x-data @click="$dispatch('open-payment-modal', {id: {{ $inst->id }}})"
-                                            class="inline-flex items-center justify-center px-4 py-2 bg-white border border-slate-200 text-slate-700 text-[10px] font-black uppercase tracking-widest rounded-xl hover:bg-slate-50 shadow-sm transition-all hover:border-slate-300">
-                                            Record Proof
+                                            class="inline-flex items-center justify-center px-4 py-2 bg-ds-pink text-white text-[10px] font-black uppercase tracking-widest rounded-xl hover:bg-pink-700 shadow-lg shadow-pink-200 transition-all hover:-translate-y-0.5 active:translate-y-0">
+                                            Upload Proof
                                         </button>
                                     </div>
                                 @endif

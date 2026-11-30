@@ -12,6 +12,7 @@ use App\Models\Website\Course;
 use App\Services\PartnerCoursePricingService;
 use App\Services\PartnerOrderScheduler;
 use App\Support\PartnerCourseAvailability;
+use App\Support\PartnerLearnerFee;
 use DomainException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,7 +23,7 @@ use Illuminate\Validation\ValidationException;
  * Group enrolments (28 Nov 2026). A partner enrols a group of learners on ONE course at the group price ICOL set for
  * them (CRM: group price + minimum group size, e.g. 5). All learners' details are entered together; nothing is created
  * unless at least the minimum number of complete learners is sent. Each learner is then paid for separately, in full,
- * through the usual learner page (payment proof or card), exactly like a single enrolment.
+ * through the usual learner page (payment proof; card payment removed 30 Nov 2026), exactly like a single enrolment.
  * Learners can be added to a group later only when ICOL admissions allow it (CRM: extra places on the group).
  */
 class GroupEnrolmentController extends Controller
@@ -72,6 +73,7 @@ class GroupEnrolmentController extends Controller
         return view('partner.groups.create', [
             'course' => $course, 'assignment' => $assignment, 'quote' => $quote,
             'minSize' => max(2, (int) $assignment->group_min_size), 'groupCourses' => $this->groupCourses((int) $partner->id),
+            'feeBounds' => PartnerLearnerFee::ready() ? PartnerLearnerFee::bounds($assignment, (float) $quote['final_course_fee']) : null,
         ]);
     }
 
@@ -91,6 +93,11 @@ class GroupEnrolmentController extends Controller
         $quote = $this->pricing->groupQuote($course, $assignment, (int) $partner->id);
         if ($blocked = PartnerCourseAvailability::reason($course, (float) $quote['final_course_fee'])) {
             return back()->withInput()->with('error', $blocked);
+        }
+
+        // Fee the partner charges each learner (30 Nov 2026): from the group price up to the CRM cap.
+        foreach ($learners as $i => $row) {
+            $learners[$i]['learner_fee'] = PartnerLearnerFee::fromInput($row['learner_fee'] ?? null, $assignment, (float) $quote['final_course_fee'], "learners.{$i}.learner_fee", 'learner '.($i + 1));
         }
 
         $group = DB::connection('mysql_crm')->transaction(function () use ($partner, $course, $assignment, $quote, $learners) {
@@ -119,7 +126,10 @@ class GroupEnrolmentController extends Controller
         $orders = \App\Models\Crm\Order::whereIn('enrolment_id', $enrolments->pluck('id'))->get()->keyBy('enrolment_id');
         $deposits = \App\Models\Partner\PartnerLearnerInstallment::whereIn('enrolment_id', $enrolments->pluck('id'))->where('installment_no', 0)->get()->keyBy('enrolment_id');
 
-        return view('partner.groups.show', compact('group', 'course', 'enrolments', 'orders', 'deposits'));
+        $assignment = PartnerAssignedCourse::where('partner_id', $partner->id)->where('course_id', $group->course_id)->where('status', 'active')->first();
+        $feeBounds = $assignment && PartnerLearnerFee::ready() ? PartnerLearnerFee::bounds($assignment, (float) $group->price_per_learner) : null;
+
+        return view('partner.groups.show', compact('group', 'course', 'enrolments', 'orders', 'deposits', 'feeBounds'));
     }
 
     /** One more learner, only while ICOL admissions have allowed extra places on this group (CRM). */
@@ -136,6 +146,7 @@ class GroupEnrolmentController extends Controller
         [$course, $assignment] = $this->groupAssignment((int) $partner->id, (int) $group->course_id, false);
         // The price the group was submitted at, not today's group price.
         $quote = $this->pricing->groupQuote($course, $assignment, (int) $partner->id, (string) $group->price_per_learner);
+        $data['learner_fee'] = PartnerLearnerFee::fromInput($request->input('learner_fee'), $assignment, (float) $quote['final_course_fee']);
 
         DB::connection('mysql_crm')->transaction(function () use ($partner, $group, $assignment, $quote, $data) {
             $locked = PartnerEnrolmentGroup::whereKey($group->id)->lockForUpdate()->first();
@@ -184,7 +195,7 @@ class GroupEnrolmentController extends Controller
             'status_id' => $status->id,
             'partner_learner_id' => $learner->id,
             'learner_id' => 0,
-        ]);
+        ] + (isset($row['learner_fee']) ? ['partner_learner_fee' => $row['learner_fee']] : []));
         $this->scheduler->schedule($partnerId, $enrolment, 'group_full', $assignment, $quote);
 
         return $enrolment;

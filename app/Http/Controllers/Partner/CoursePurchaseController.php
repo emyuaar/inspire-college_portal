@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Models\Website\Course;
 use App\Services\PartnerCoursePricingService;
 use App\Support\PartnerCourseAvailability;
+use App\Support\PartnerLearnerFee;
 use DomainException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -348,6 +349,7 @@ class CoursePurchaseController extends Controller
             'quote' => $quote,
             'finalFee' => $quote['final_course_fee'],
             'isNewEnrolment' => true,
+            'feeBounds' => PartnerLearnerFee::ready() ? PartnerLearnerFee::bounds($assignment, (float) $quote['final_course_fee']) : null,
         ]);
     }
 
@@ -381,6 +383,9 @@ class CoursePurchaseController extends Controller
             return redirect()->route('partner.learners.show', $learner->id)->with('error', $blocked);
         }
 
+        // Fee the partner charges this learner (30 Nov 2026): from ICOL's price up to the CRM cap.
+        $learnerFee = PartnerLearnerFee::fromInput($request->input('learner_fee'), $assignment, (float) $quote['final_course_fee']);
+
         DB::connection('mysql_crm')->beginTransaction();
 
         try {
@@ -391,6 +396,9 @@ class CoursePurchaseController extends Controller
                 'partner_id' => $partner->id,
                 'status_id' => $status->id,
             ];
+            if ($learnerFee !== null) {
+                $enrolmentData['partner_learner_fee'] = $learnerFee;
+            }
 
             if (isset($learner->personal_email)) {
                 // It's a PartnerLearner record (pending)
@@ -503,6 +511,7 @@ class CoursePurchaseController extends Controller
             'quote' => $quote,
             'finalFee' => $quote['final_course_fee'],
             'isNewEnrolment' => false,
+            'feeBounds' => PartnerLearnerFee::ready() && $enrolment->partner_learner_fee === null ? PartnerLearnerFee::bounds($assignment, (float) $quote['final_course_fee']) : null,
         ]);
     }
 
@@ -529,13 +538,18 @@ class CoursePurchaseController extends Controller
             return redirect()->route('partner.learners.show', $enrolment->learner_id)->with('error', $blocked);
         }
 
+        // Fee the partner charges this learner (30 Nov 2026), asked once.
+        $learnerFee = $enrolment->partner_learner_fee === null
+            ? PartnerLearnerFee::fromInput($request->input('learner_fee'), $assignment, (float) $quote['final_course_fee'])
+            : null;
+
         DB::connection('mysql_crm')->beginTransaction();
 
         try {
             $this->processOrderAndSchedule($enrolment, $request->plan_type, $assignment, $quote);
 
             $status = EnrolmentStatus::firstOrCreate(['status' => 'pending-payment']);
-            $enrolment->update(['status_id' => $status->id]);
+            $enrolment->update(['status_id' => $status->id] + ($learnerFee !== null ? ['partner_learner_fee' => $learnerFee] : []));
 
             DB::connection('mysql_crm')->commit();
 

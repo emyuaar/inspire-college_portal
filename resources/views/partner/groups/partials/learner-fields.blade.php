@@ -30,4 +30,14 @@
         <div><label class="{{ $lb }}">Country <span class="text-red-500">*</span></label><input type="text" name="{{ $n('country') }}" value="{{ $v('country') }}" required maxlength="100" class="{{ $in }}"></div>
         <div><label class="{{ $lb }}">Postcode <span class="text-red-500">*</span></label><input type="text" name="{{ $n('zip_code') }}" value="{{ $v('zip_code') }}" required maxlength="30" class="{{ $in }}"></div>
     </div>
+    {{-- Fee the partner charges this learner (30 Nov 2026): from the group price up to the CRM cap. --}}
+    @if(!empty($feeBounds))
+        <div>
+            <label class="{{ $lb }}">Fee you charge this learner (£) <span class="text-red-500">*</span></label>
+            <input type="number" name="{{ $n('learner_fee') }}" value="{{ $v('learner_fee') }}" required step="0.01"
+                min="{{ number_format($feeBounds['min'], 2, '.', '') }}" @if($feeBounds['max'] !== null) max="{{ number_format($feeBounds['max'], 2, '.', '') }}" @endif
+                placeholder="e.g. {{ number_format($feeBounds['min'], 2, '.', '') }}" class="{{ $in }}">
+            <p class="mt-1 text-[11px] text-slate-500">At least £{{ number_format($feeBounds['min'], 2) }}@if($feeBounds['max'] !== null), at most £{{ number_format($feeBounds['max'], 2) }}@endif</p>
+        </div>
+    @endif
 </div>

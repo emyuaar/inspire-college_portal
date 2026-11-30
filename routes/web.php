@@ -102,8 +102,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/enrolments/{enrolment}/submit-proof', [\App\Http\Controllers\Partner\CoursePurchaseController::class, 'submitProof'])
             ->name('enrolments.submit_proof');
 
-        Route::post('/learners/{learner}/pay', [\App\Http\Controllers\Payment\CheckoutController::class, 'createCheckoutSession'])
-            ->name('checkout');
+        // Card payment (Stripe) removed for partners (30 Nov 2026): they pay by bank transfer and upload a proof.
+        // The Stripe webhook still records any card payment that was already started.
 
         // Manual Installment Payment
         Route::get('/installments', [\App\Http\Controllers\Partner\InstallmentController::class, 'index'])
@@ -114,9 +114,6 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/installments/{installment}/receipt', [\App\Http\Controllers\Partner\InstallmentController::class, 'receipt'])
             ->whereNumber('installment')->name('installments.receipt');
-
-        Route::get('/installments/{installment}/checkout', [\App\Http\Controllers\Partner\InstallmentController::class, 'createCheckoutSession'])
-            ->name('installments.checkout');
 
         Route::post('/installments/{installment}/pay', [\App\Http\Controllers\Partner\InstallmentController::class, 'storePayment'])
             ->name('installments.pay');

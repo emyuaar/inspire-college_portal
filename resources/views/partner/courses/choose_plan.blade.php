@@ -138,8 +138,30 @@
                         @endforeach
                     </div>
 
+                    {{-- Fee the partner charges this learner (30 Nov 2026): for ICOL's records; the plan above is what the partner pays ICOL. --}}
+                    @if(!empty($feeBounds))
+                        <div class="mt-8 p-5 rounded-2xl border-2 border-indigo-100 bg-indigo-50/40">
+                            <label for="learner_fee" class="block text-sm font-black text-slate-900">Fee you charge this learner (£) <span class="text-rose-600">*</span></label>
+                            <p class="mt-1 text-xs text-slate-500">
+                                The course fee your learner pays you. At least £{{ number_format($feeBounds['min'], 2) }} (the ICOL price)@if($feeBounds['max'] !== null), at most £{{ number_format($feeBounds['max'], 2) }}@endif.
+                                You still pay ICOL the plan amount shown above.
+                            </p>
+                            <div class="mt-3 flex items-center gap-2 max-w-xs">
+                                <span class="text-lg font-black text-slate-500">£</span>
+                                <input type="number" name="learner_fee" id="learner_fee" required step="0.01"
+                                    min="{{ number_format($feeBounds['min'], 2, '.', '') }}"
+                                    @if($feeBounds['max'] !== null) max="{{ number_format($feeBounds['max'], 2, '.', '') }}" @endif
+                                    value="{{ old('learner_fee') }}" placeholder="e.g. {{ number_format($feeBounds['min'], 2, '.', '') }}"
+                                    class="w-full rounded-xl border-slate-300 text-lg font-bold py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+                            @error('learner_fee')
+                                <p class="mt-2 text-sm font-semibold text-rose-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    @endif
+
                     <div class="mt-10">
-                        <button type="submit" 
+                        <button type="submit"
                             :disabled="!selectedPlan"
                             :class="!selectedPlan ? 'opacity-50 cursor-not-allowed bg-slate-300' : 'bg-slate-900 hover:bg-indigo-600 shadow-xl shadow-indigo-100'"
                             class="w-full text-white font-black py-5 rounded-2xl transition-all hover:-translate-y-1 active:translate-y-0 text-sm uppercase tracking-widest flex items-center justify-center gap-3">
