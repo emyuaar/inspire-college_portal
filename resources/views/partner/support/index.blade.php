@@ -9,6 +9,7 @@
         <div>
             <h1 class="text-2xl font-black text-slate-900 leading-tight">Support Tickets</h1>
             <p class="text-xs font-bold text-slate-500 uppercase tracking-tighter">Manage your conversations with Inspire College staff</p>
+            <p class="mt-1 text-sm text-slate-600">Or email the partnership team: <a href="mailto:{{ config('partner.support_email') }}" class="font-bold text-ds-pink hover:underline">{{ config('partner.support_email') }}</a></p>
         </div>
         <x-ui.button variant="primary" href="{{ route('partner.support.create') }}" class="bg-ds-pink border-ds-pink hover:bg-pink-700">
             <x-slot name="icon">

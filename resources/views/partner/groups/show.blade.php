@@ -75,7 +75,7 @@
             </div>
         </form>
     @else
-        <p class="text-sm text-slate-500">To add another learner to this group at the group price, ask ICOL admissions to allow an extra place.</p>
+        <p class="text-sm text-slate-500">To add another learner to this group at the group price, email {{ config('partner.support_email') }} to ask for an extra place.</p>
     @endif
 </div>
 @endsection

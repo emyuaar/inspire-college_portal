@@ -16,7 +16,7 @@
     <div class="bg-white rounded-xl border border-slate-200 p-5">
         <h2 class="text-base font-bold text-slate-900 mb-3">Courses with a group price</h2>
         @if($groupCourses->isEmpty())
-            <p class="text-sm text-slate-500">No group prices yet. Ask ICOL admissions if you plan to enrol a group of learners on one course.</p>
+            <p class="text-sm text-slate-500">No group prices yet. Email {{ config('partner.support_email') }} if you plan to enrol a group of learners on one course.</p>
         @else
             <div class="divide-y divide-slate-100">
                 @foreach($groupCourses as [$course, $assignment])

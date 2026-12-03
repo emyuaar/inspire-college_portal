@@ -325,8 +325,8 @@
                    <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Help center</span>
                 </div>
             </div>
-            <p class="text-sm text-slate-600 leading-relaxed mb-6 h-12 overflow-hidden">Facing technical issues? Our admission and support team is ready to help.</p>
-            <x-ui.button variant="ghost" class="w-full text-xs font-bold justify-center border border-slate-200 hover:bg-slate-50">
+            <p class="text-sm text-slate-600 leading-relaxed mb-6">Questions about your partnership? Email the partnership team at <a href="mailto:{{ config('partner.support_email') }}" class="font-bold text-ds-pink hover:underline [overflow-wrap:anywhere]">{{ config('partner.support_email') }}</a> or open a ticket.</p>
+            <x-ui.button variant="ghost" href="{{ route('partner.support.index') }}" class="w-full text-xs font-bold justify-center border border-slate-200 hover:bg-slate-50">
                 Contact Team
             </x-ui.button>
         </x-ui.card>
