@@ -29,9 +29,17 @@ Route::get('/reset-password/{token}', [\App\Http\Controllers\Auth\LearnerPasswor
     ->middleware(['guest', 'throttle:10,1'])
     ->name('password.reset');
 
-Route::get('/reset-password', function() {
-    return redirect()->route('portal.login')->with('info', 'Please use the secure link sent to your email to set your password.');
-})->middleware('guest')->name('password.request');
+// Forgot password (4 Dec 2026): emails a reset link to the learner's personal email. Before this the login's
+// "Forgot password?" went nowhere and learners had to ask admissions.
+Route::get('/forgot-password', [\App\Http\Controllers\Auth\ForgotPasswordController::class, 'show'])
+    ->middleware('guest')
+    ->name('password.request');
+
+Route::post('/forgot-password', [\App\Http\Controllers\Auth\ForgotPasswordController::class, 'send'])
+    ->middleware(['guest', 'throttle:5,1'])
+    ->name('password.email');
+
+Route::get('/reset-password', fn () => redirect()->route('password.request'))->middleware('guest');
 
 // Public Webhook (Stripe)
 Route::post('/stripe/webhook', [\App\Http\Controllers\Payment\StripeWebhookController::class, 'handle'])

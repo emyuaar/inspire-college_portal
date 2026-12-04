@@ -98,6 +98,13 @@
                 </div>
             @endif
 
+            {{-- "Your password has been reset/set successfully" after the reset page (was never shown before 4 Dec 2026) --}}
+            @if(session('success'))
+                <div class="rounded-xl bg-green-50 border border-green-100 p-4 text-sm text-green-800 font-medium" role="status">
+                    {{ session('success') }}
+                </div>
+            @endif
+
             @if(session('info'))
                 <div class="rounded-xl bg-blue-50 border border-blue-100 p-4 flex items-start gap-3">
                     <svg class="w-5 h-5 text-blue-600 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
@@ -127,7 +134,7 @@
                             Password
                         </label>
                         {{-- Forgot Password Link --}}
-                        <a href="#" class="text-sm font-semibold text-[#29104A] hover:text-[#8624E1] transition-colors">
+                        <a href="{{ route('password.request') }}" class="text-sm font-semibold text-[#29104A] hover:text-[#8624E1] transition-colors">
                             Forgot password?
                         </a>
                     </div>

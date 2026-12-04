@@ -136,7 +136,11 @@ class LearnerPasswordSetupController extends Controller
         });
 
         $user = User::query()->findOrFail($reset['user']->id);
-        $this->syncMicrosoftPassword($user, $request->password, $graphService);
+        // A reset only updates an existing Microsoft account (4 Dec 2026). syncMicrosoftPassword() creates one when
+        // there is none, which is right when a learner first sets up the account but not for a partner login.
+        if ($user->ms_user_id) {
+            $this->syncMicrosoftPassword($user, $request->password, $graphService);
+        }
 
         return redirect()->route('portal.login')
             ->with('success', 'Your password has been reset successfully. You can now log in.');

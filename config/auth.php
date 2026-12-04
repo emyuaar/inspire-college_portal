@@ -94,7 +94,9 @@ return [
         'users' => [
             'provider' => 'users',
             'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
-            'expire' => 60,
+            // Reset links last 24 hours (4 Dec 2026, was 60 minutes): learners often open the email later, and the
+            // CRM's "Send reset link" is used by admissions. Each link works once; a new one replaces the old.
+            'expire' => 1440,
             'throttle' => 60,
         ],
     ],
