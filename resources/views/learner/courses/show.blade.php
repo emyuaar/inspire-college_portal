@@ -367,9 +367,11 @@
                                                                 $badgeText = 'Passed';
                                                                 $allowUpload = false;
                                                             } else {
-                                                                $badgeVariant = 'neutral';
-                                                                $badgeText = 'Pending';
-                                                                $bannerType = 'pending_verification';
+                                                                // Marked as a Pass, waiting for the IQA check (user, 7 Dec 2026): tell the learner they
+                                                                // passed instead of a plain "Pending". Fail results still wait for IQA before showing.
+                                                                $badgeVariant = 'success';
+                                                                $badgeText = 'Passed · awaiting IQA';
+                                                                $bannerType = 'pass_awaiting_iqa';
                                                                 $allowUpload = false;
                                                             }
                                                         } elseif ($isFail && !$isActiveReset) {
@@ -777,6 +779,19 @@
                                                                         Your result is being verified. You will see the final outcome once
                                                                         it
                                                                         has been completed.
+                                                                    </div>
+                                                                </div>
+                                                            @elseif ($bannerType === 'pass_awaiting_iqa')
+                                                                <div class="p-3 bg-green-50 border border-green-200 rounded-lg flex items-start gap-3">
+                                                                    <div class="mt-0.5 text-green-700">
+                                                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                                        </svg>
+                                                                    </div>
+                                                                    <div class="text-xs text-green-900">
+                                                                        <strong class="block font-bold">Passed: awaiting IQA approval</strong>
+                                                                        Your assessor has marked this assignment as a Pass. Our Internal Quality Assurance (IQA) team
+                                                                        now checks the marking before the result is final. You do not need to do anything.
                                                                     </div>
                                                                 </div>
                                                             @endif
