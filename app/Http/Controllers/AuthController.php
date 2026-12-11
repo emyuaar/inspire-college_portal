@@ -32,6 +32,9 @@ class AuthController extends Controller
         $user = User::where('email_address', $request->email)->first();
 
         if (!$user || !Hash::check($request->password, $user->password)) {
+            if ($user) {
+                \App\Support\LearnerActivity::record((int) $user->id, 'login_failed', null, null, 'Wrong password');
+            }
             return back()
                 ->withErrors(['email' => 'Invalid email or password.'])
                 ->withInput($request->only('email'));
@@ -52,6 +55,9 @@ class AuthController extends Controller
         }
 
         Auth::login($user, $request->boolean('remember'));
+        if (!$user->isOrganization()) {
+            \App\Support\LearnerActivity::record((int) $user->id, 'login');
+        }
 
         // Redirect based on org_id logic
         if ($user->isOrganization()) {
@@ -78,6 +84,9 @@ class AuthController extends Controller
      */
     public function logout(Request $request)
     {
+        if ($request->user() && !$request->user()->isOrganization()) {
+            \App\Support\LearnerActivity::record((int) $request->user()->id, 'logout');
+        }
         Auth::logout();
 
         $request->session()->invalidate();

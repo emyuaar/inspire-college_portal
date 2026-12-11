@@ -15,6 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'stripe/webhook',
         ]);
         $middleware->redirectGuestsTo(fn () => route('portal.login'));
+        // Learner portal activity log (logins are recorded in AuthController), 11 Dec 2026.
+        $middleware->web(append: [\App\Http\Middleware\RecordLearnerActivity::class]);
         $middleware->alias([
             'role' => \App\Http\Middleware\CheckRole::class,
             'installment.access' => \App\Http\Middleware\CheckInstallmentAccess::class,

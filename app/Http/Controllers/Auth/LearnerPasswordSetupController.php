@@ -95,6 +95,7 @@ class LearnerPasswordSetupController extends Controller
 
         $user = $result['user'];
         $this->syncCrmAfterPasswordSetup($user);
+        \App\Support\LearnerActivity::record((int) $user->id, 'password_set', null, null, 'Account set up (first password)');
         $this->syncMicrosoftPassword($user, $request->password, $graphService);
 
         Log::info('Partner learner account setup completed', [
@@ -136,6 +137,7 @@ class LearnerPasswordSetupController extends Controller
         });
 
         $user = User::query()->findOrFail($reset['user']->id);
+        \App\Support\LearnerActivity::record((int) $user->id, 'password_reset', null, null, 'Password reset by email link');
         // A reset only updates an existing Microsoft account (4 Dec 2026). syncMicrosoftPassword() creates one when
         // there is none, which is right when a learner first sets up the account but not for a partner login.
         if ($user->ms_user_id) {
