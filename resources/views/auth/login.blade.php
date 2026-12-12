@@ -3,12 +3,19 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/brand/favicon-32.png') }}">
     <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('images/brand/favicon-192.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/brand/apple-touch-icon.png') }}">
     <meta name="theme-color" content="#29104A">
-    <title>Login - Inspire College Portal</title>
+    {{-- Search: people look for "portal inspire login" / "inspire portal login" (SEO tracker fix #9, 12 Dec 2026). --}}
+    <title>Student Portal Login | Inspire College of Learning (ICOL)</title>
+    <meta name="description" content="Log in to the Inspire College of Learning (ICOL) student portal with your ICOL email address to open your lessons, submit assignments and see your feedback and results.">
+    <link rel="canonical" href="https://portal.inspirecollegeoflearning.com/">
+    <meta property="og:title" content="Student Portal Login | Inspire College of Learning (ICOL)">
+    <meta property="og:description" content="Log in to the ICOL student portal to open your lessons, submit assignments and see your results.">
+    <meta property="og:url" content="https://portal.inspirecollegeoflearning.com/">
+    <meta property="og:site_name" content="Inspire College of Learning">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         :root {
@@ -52,13 +59,18 @@
             <img src="{{ asset('images/icol-logo-light.png') }}" alt="Inspire College of Learning"
                 class="h-10 mb-8">
 
-            <h1 class="text-4xl font-bold leading-tight mb-4">
-                Welcome to <br>
-                <span class="text-[#FFB800]">LMS Portal</span>
-            </h1>
-            <p class="text-slate-300 text-lg max-w-md leading-relaxed">
-                Access your courses, track your progress, and manage your assignments all in one place.
+            <p class="text-4xl font-bold leading-tight mb-4">
+                Welcome to the <br>
+                <span class="text-[#FFB800]">ICOL Student Portal</span>
             </p>
+            <p class="text-slate-300 text-lg max-w-md leading-relaxed">
+                Your course, lessons and assignments in one place.
+            </p>
+            <ul class="mt-8 space-y-3 text-slate-200">
+                @foreach(['Open your lessons and study materials', 'Submit assignments and read your tutor\'s feedback', 'See your results and keep your details up to date'] as $point)
+                    <li class="flex items-start gap-3"><svg class="w-5 h-5 mt-0.5 shrink-0 text-[#FFB800]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>{{ $point }}</li>
+                @endforeach
+            </ul>
         </div>
 
         <div class="relative z-10 text-sm text-slate-400">
@@ -79,9 +91,9 @@
 
             {{-- Header --}}
             <div class="text-center md:text-left">
-                <h2 class="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">Sign in</h2>
+                <h1 class="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">Student portal login</h1>
                 <p class="text-slate-500 mt-2 text-sm">
-                    Enter your credentials to access your account.
+                    Log in with your ICOL email address and your password.
                 </p>
             </div>
 
@@ -120,10 +132,10 @@
 
                 <div>
                     <label for="email" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                        Email Address
+                        ICOL email address
                     </label>
                     <input type="email" id="email" name="email" value="{{ old('email') }}" required autofocus
-                        placeholder="name@example.com"
+                        placeholder="ICOL123@inspirecollegeoflearning.com" autocomplete="username"
                         class="ds-input block w-full rounded-xl border-slate-300 bg-slate-50 px-4 py-3 text-slate-900 placeholder:text-slate-400 focus:bg-white transition-all text-[16px] sm:text-sm shadow-sm"
                         style="min-height: 48px;"> {{-- Tap friendly height --}}
                 </div>
@@ -138,7 +150,7 @@
                             Forgot password?
                         </a>
                     </div>
-                    <input type="password" id="password" name="password" required placeholder="••••••••"
+                    <input type="password" id="password" name="password" required placeholder="••••••••" autocomplete="current-password"
                         class="ds-input block w-full rounded-xl border-slate-300 bg-slate-50 px-4 py-3 text-slate-900 placeholder:text-slate-400 focus:bg-white transition-all text-[16px] sm:text-sm shadow-sm"
                         style="min-height: 48px;">
                 </div>
@@ -153,13 +165,20 @@
 
                 <button type="submit"
                     class="w-full flex items-center justify-center rounded-full bg-[#8624E1] py-3.5 px-4 text-sm font-bold text-white shadow-lg shadow-pink-900/10 hover:bg-[#6B17B8] hover:shadow-xl hover:scale-[1.01] active:scale-[0.98] transition-all duration-200">
-                    Sign in to Portal
+                    Log in to the portal
                 </button>
             </form>
 
+            {{-- Help for learners who cannot get in (12 Dec 2026) --}}
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-600">
+                <p class="font-semibold text-slate-800">Can't log in?</p>
+                <p class="mt-1">Use <a href="{{ route('password.request') }}" class="font-semibold text-[#29104A] underline hover:text-[#8624E1]">Forgot password?</a> to set a new one, or email <a href="mailto:admissions@inspirecollegeoflearning.com" class="font-semibold text-[#29104A] underline hover:text-[#8624E1]">admissions@inspirecollegeoflearning.com</a>.</p>
+                <p class="mt-2">Not a student yet? <a href="{{ rtrim(config('app.website_url'), '/') }}/courses" class="font-semibold text-[#29104A] underline hover:text-[#8624E1]">Browse our courses</a></p>
+            </div>
+
             {{-- Footer Text --}}
             <p class="text-center text-xs text-slate-400 mt-8">
-                By signing in, you agree to our <a href="https://inspirecollegeoflearning.com/terms-and-conditions" class="underline hover:text-slate-600">Terms of Service</a>
+                By logging in, you agree to our <a href="https://inspirecollegeoflearning.com/terms-and-conditions" class="underline hover:text-slate-600">Terms of Service</a>
                 and <a href="https://inspirecollegeoflearning.com/gdpr-and-retention-of-records-policy" class="underline hover:text-slate-600">Privacy Policy</a>.
             </p>
         </div>
