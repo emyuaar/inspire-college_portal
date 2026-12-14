@@ -526,7 +526,7 @@
                                                         <div class="p-4 bg-white space-y-4">
                                                             {{-- Assignment Brief (Always Visible) --}}
                                                             @if ($brief)
-                                                                <a href="{{ $brief->file_path }}" target="_blank"
+                                                                <a href="{{ route('portal.learner.assignment.brief.inline', $brief) }}" target="_blank" rel="noopener"
                                                                     class="flex items-center justify-between p-3 rounded-xl border-2 border-slate-100 bg-slate-50/50 hover:bg-white {{ $assignmentTheme['uploadInputBorderHover'] }} hover:shadow-md transition-all group">
                                                                     <div class="flex items-center gap-3">
                                                                         <div

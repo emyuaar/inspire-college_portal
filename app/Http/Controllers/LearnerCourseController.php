@@ -664,11 +664,33 @@ class LearnerCourseController extends Controller
             ->humanMessage('Learner viewed assignment brief')
             ->save();
 
+        $inline = request()->routeIs('portal.learner.assignment.brief.inline');
+
         if (blank($brief->sharepoint_item_id)) {
+            $link = (string) $brief->file_path;
+
+            // Briefs saved as OneDrive/SharePoint sharing links: the portal fetches the
+            // file itself so the learner is not asked to sign in to Microsoft (14 Dec 2026).
+            if (SharePointService::isSharingUrl($link)) {
+                try {
+                    return $sp->streamBySharingUrl($link, $brief->file_name ?: 'Assignment brief.pdf', $inline);
+                } catch (\Throwable $e) {
+                    \Log::warning('Assignment brief: could not fetch sharing link, sending learner to the link', [
+                        'brief_id' => $brief->id,
+                        'error' => \Illuminate\Support\Str::limit($e->getMessage(), 300),
+                    ]);
+
+                    return redirect()->away($link);
+                }
+            }
+
+            if (preg_match('#^https?://#i', $link)) {
+                return redirect()->away($link);
+            }
+
             return back()->with('error', 'Brief not available on SharePoint.');
         }
 
-        $inline = request()->routeIs('portal.learner.assignment.brief.inline');
         return $sp->streamByItemId($brief->sharepoint_item_id, $brief->file_name ?? 'brief', $inline);
     }
 

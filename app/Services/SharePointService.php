@@ -248,4 +248,82 @@ class SharePointService
 
         return $url;
     }
+
+    /**
+     * Assignment briefs are stored as OneDrive/SharePoint sharing links that only
+     * ICOL accounts can open (Microsoft sign-in + MFA). The portal fetches the file
+     * itself with its app token instead, so learners never see a Microsoft login.
+     */
+    public static function isSharingUrl(?string $url): bool
+    {
+        if (!$url || !preg_match("#^https://#i", $url)) {
+            return false;
+        }
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+
+        return str_ends_with($host, ".sharepoint.com");
+    }
+
+    /** Resolve a sharing link to ["driveId", "itemId", "name"] (cached 6 hours). */
+    public function resolveSharingUrl(string $url): array
+    {
+        return Cache::remember("sp_share_" . md5($url), 21600, function () use ($url) {
+            $encoded = "u!" . rtrim(strtr(base64_encode($url), "+/", "-_"), "=");
+
+            $res = Http::timeout(30)
+                ->withToken($this->token())
+                ->get("https://graph.microsoft.com/v1.0/shares/{$encoded}/driveItem", [
+                    "\$select" => "id,name,parentReference",
+                ]);
+
+            if (!$res->successful()) {
+                throw new \Exception("Sharing link lookup failed: " . $res->status() . " " . Str::limit($res->body(), 300));
+            }
+
+            $driveId = $res->json("parentReference.driveId");
+            $itemId = $res->json("id");
+            if (!$driveId || !$itemId) {
+                throw new \Exception("Sharing link lookup returned no drive/item id.");
+            }
+
+            return ["driveId" => $driveId, "itemId" => $itemId, "name" => (string) $res->json("name")];
+        });
+    }
+
+    /** Stream the file behind a sharing link to the browser. Throws if Microsoft refuses. */
+    public function streamBySharingUrl(string $url, string $fallbackName = "brief", bool $inline = true)
+    {
+        $item = $this->resolveSharingUrl($url);
+
+        $res = Http::timeout(300)
+            ->withToken($this->token())
+            ->withOptions(["stream" => true])
+            ->get("https://graph.microsoft.com/v1.0/drives/{$item["driveId"]}/items/{$item["itemId"]}/content");
+
+        if (!$res->successful()) {
+            Cache::forget("sp_share_" . md5($url));
+            throw new \Exception("Unable to fetch shared file: " . $res->status());
+        }
+
+        $name = $item["name"] !== "" ? $item["name"] : $fallbackName;
+        $type = $res->header("Content-Type") ?: "application/octet-stream";
+        if (str_starts_with($type, "application/octet-stream") && str_ends_with(strtolower($name), ".pdf")) {
+            $type = "application/pdf";
+        }
+
+        $body = $res->toPsrResponse()->getBody();
+        $safeName = str_replace(["\"", "\\", "\r", "\n"], "", $name);
+
+        return response()->stream(function () use ($body) {
+            while (!$body->eof()) {
+                echo $body->read(1024 * 64);
+                if (function_exists("flush")) flush();
+            }
+        }, 200, [
+            "Content-Type" => $type,
+            "Content-Disposition" => ($inline ? "inline" : "attachment") . "; filename=\"" . $safeName . "\"",
+            "X-Content-Type-Options" => "nosniff",
+            "Cache-Control" => "private, no-store",
+        ]);
+    }
 }
