@@ -45,6 +45,11 @@ class PartnerProfileController extends Controller
             'new_password'     => ['nullable', 'confirmed', 'min:8'],
         ]);
 
+        // Demo portal (17 Dec 2026): the demo login is shared, so its password can't be changed there.
+        if (\App\Support\DemoMode::on() && !empty($validated['new_password'])) {
+            return back()->withInput()->with('error', "The password can't be changed in the demo portal. Your other changes weren't saved either, so please try again without a new password.");
+        }
+
         // Update User model (portal.users)
         $user->first_name  = $validated['first_name'];
         $user->middle_name = $validated['middle_name'] ?? null;

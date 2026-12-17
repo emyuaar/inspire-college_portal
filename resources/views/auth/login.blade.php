@@ -97,6 +97,8 @@
                 </p>
             </div>
 
+            @include('demo.banner')
+
             {{-- Alerts / Errors --}}
             @if($errors->any() || session('error'))
                 <div class="rounded-xl bg-red-50 border border-red-100 p-4 flex items-start gap-3">

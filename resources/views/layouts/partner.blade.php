@@ -48,6 +48,7 @@
         {{-- Scrollable Page Content --}}
         <main class="flex-1 p-4 md:p-6 lg:p-8 lg:overflow-y-auto scroll-smooth">
             <div class="max-w-7xl mx-auto space-y-6 pb-12">
+                @include('demo.banner', ['demoDetails' => true])
                 @if(session('success'))
                     <x-ui.alert variant="success" dismissible title="Success">
                         {{ session('success') }}
