@@ -35,6 +35,11 @@
             </div>
         </div>
 
+        @php($courseFees = \App\Support\LearnerFees::forEnrolment($enrolment))
+        @if ($courseFees)
+            <div class="mb-6">@include('learner.partials.fees-box', ['fees' => $courseFees])</div>
+        @endif
+
         @if($creditBased)
             <x-ui.card class="mb-6 overflow-hidden" padding="p-0">
                 <div class="p-5 border-b border-slate-200 bg-slate-50">

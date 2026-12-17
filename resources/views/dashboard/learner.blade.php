@@ -276,6 +276,10 @@
                                         @endif
                                     </div>
                                 </div>
+                                @php($enrolmentFees = \App\Support\LearnerFees::forEnrolment($enrolment))
+                                @if ($enrolmentFees)
+                                    <div class="mt-3">@include('learner.partials.fees-box', ['fees' => $enrolmentFees])</div>
+                                @endif
                             </div>
                         @endforeach
                     </div>
