@@ -97,6 +97,28 @@ class SharePointService
         return ($parentPath ? $parentPath.'/' : '').$folderName;
     }
 
+    /**
+     * Move a file into another folder (path from the library root, which must exist), keeping its name; if a file with
+     * that name is already there, SharePoint renames the moved one. Returns the moved item (id, name, webUrl).
+     */
+    public function moveItem(string $itemId, string $folderPath): array
+    {
+        $driveId = $this->driveId();
+        $folder = Http::withToken($this->token())
+            ->get("https://graph.microsoft.com/v1.0/drives/{$driveId}/root:/" . trim($folderPath, "/"));
+        if (!$folder->successful()) {
+            throw new \Exception("Folder lookup failed ({$folderPath}): " . $folder->body());
+        }
+        $res = Http::withToken($this->token())
+            ->patch("https://graph.microsoft.com/v1.0/drives/{$driveId}/items/{$itemId}?@microsoft.graph.conflictBehavior=rename", [
+                "parentReference" => ["id" => $folder->json("id")],
+            ]);
+        if (!$res->successful()) {
+            throw new \Exception("Move failed ({$itemId}): " . $res->body());
+        }
+
+        return $res->json();
+    }
     public function uploadSmallFile(string $folderPath, string $fileName, string $absoluteFilePath): array
     {
         // Note: <= 4MB PUT /content works. Your limit is 20MB, so later we’ll switch to upload session.

@@ -11,3 +11,9 @@ Artisan::command('inspire', function () {
 \Illuminate\Support\Facades\Schedule::command('queue:work --stop-when-empty')
     ->everyMinute()
     ->withoutOverlapping();
+
+// Course switch (CRM, 17 Dec 2026): move carried-over assignment files into the new course's SharePoint folder.
+// Files already moved are skipped, so running often is cheap.
+\Illuminate\Support\Facades\Schedule::command('submissions:move-switched-files --apply')
+    ->everyTenMinutes()
+    ->withoutOverlapping();
