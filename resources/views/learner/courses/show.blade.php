@@ -35,7 +35,7 @@
             </div>
         </div>
 
-        @php($courseFees = \App\Support\LearnerFees::forEnrolment($enrolment))
+        @php $courseFees = \App\Support\LearnerFees::forEnrolment($enrolment); @endphp
         @if ($courseFees)
             <div class="mb-6">@include('learner.partials.fees-box', ['fees' => $courseFees])</div>
         @endif
